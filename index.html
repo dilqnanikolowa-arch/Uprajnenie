@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математически Тест</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6ec;
+    --card: #fff;
+    --accent: #e07b39;
+    --accent2: #4a90d9;
+    --accent3: #27ae60;
+    --wrong: #e74c3c;
+    --soft: #f9eedf;
+    --border: #e8d5bf;
+    --text: #2c2c2c;
+    --muted: #888;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+    background-image: radial-gradient(circle at 10% 20%, #fde8d0 0%, transparent 50%),
+                      radial-gradient(circle at 90% 80%, #d0e8fd 0%, transparent 50%);
+  }
+
+  .page { max-width: 780px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 32px; padding-top: 12px; }
+
+  header h1 {
+    font-family: 'Caveat', cursive;
+    font-size: 2.8rem;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  header p { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+
+  .name-box {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .name-box label { font-weight: 800; font-size: 1rem; white-space: nowrap; color: var(--accent); }
+
+  .name-box input {
+    flex: 1;
+    border: none;
+    border-bottom: 2.5px dashed var(--border);
+    background: transparent;
+    font-family: 'Caveat', cursive;
+    font-size: 1.4rem;
+    color: var(--text);
+    outline: none;
+    padding: 4px 6px;
+    transition: border-color 0.2s;
+  }
+
+  .name-box input:focus { border-color: var(--accent); }
+
+  .section-title {
+    font-family: 'Caveat', cursive;
+    font-size: 1.7rem;
+    color: var(--accent2);
+    margin-bottom: 14px;
+    padding-left: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title .num-badge {
+    background: var(--accent2);
+    color: white;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-family: 'Nunito', sans-serif; font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .problems-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 560px) { .problems-grid { grid-template-columns: 1fr; } }
+
+  .problem-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .problem-card.correct { border-color: var(--accent3); background: #f0faf5; }
+  .problem-card.wrong   { border-color: var(--wrong);   background: #fdf0f0; }
+
+  .problem-top { display: flex; align-items: center; gap: 10px; }
+
+  .prob-num {
+    font-weight: 900; font-size: 0.85rem; color: var(--accent);
+    background: var(--soft); border-radius: 8px; padding: 3px 9px; flex-shrink: 0;
+  }
+
+  .prob-expr { font-size: 1.05rem; font-weight: 700; color: var(--text); line-height: 1.6; }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; font-size: 0.82em; margin: 0 2px; line-height: 1.15;
+  }
+
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 2px; }
+  .frac .den { padding: 0 2px; }
+
+  .answer-row { display: flex; align-items: center; gap: 8px; }
+  .answer-row span { font-weight: 700; color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+
+  .answer-row input {
+    flex: 1;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem; font-weight: 700; color: var(--text);
+    outline: none; background: var(--soft);
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .answer-row input:focus { border-color: var(--accent2); background: #fff; }
+  .problem-card.correct .answer-row input { border-color: var(--accent3); background: #e8f8f0; }
+  .problem-card.wrong   .answer-row input { border-color: var(--wrong);   background: #fde8e8; }
+
+  .feedback { font-size: 0.82rem; font-weight: 700; display: none; }
+  .problem-card.correct .feedback { display: block; color: var(--accent3); }
+  .problem-card.wrong   .feedback { display: block; color: var(--wrong); }
+
+  .problems-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+
+  .submit-area { text-align: center; margin-top: 8px; }
+
+  button.submit-btn {
+    background: var(--accent); color: white; border: none;
+    border-radius: 50px; padding: 14px 44px;
+    font-family: 'Nunito', sans-serif; font-size: 1.1rem; font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(224,123,57,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.03em;
+  }
+
+  button.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 26px rgba(224,123,57,0.45); }
+  button.submit-btn:active { transform: scale(0.97); }
+
+  .score-banner {
+    display: none; margin-top: 24px;
+    background: var(--card); border: 3px solid var(--accent3);
+    border-radius: 20px; padding: 24px 28px; text-align: center;
+    box-shadow: 0 4px 20px rgba(39,174,96,0.15);
+    animation: pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .score-big {
+    font-family: 'Caveat', cursive; font-size: 3.5rem;
+    color: var(--accent3); font-weight: 700; line-height: 1;
+  }
+
+  .score-label { font-size: 1.1rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+  .score-msg { margin-top: 10px; font-size: 1rem; font-weight: 700; color: var(--text); }
+
+  .reset-btn {
+    margin-top: 14px;
+    background: transparent; border: 2.5px solid var(--accent);
+    color: var(--accent); border-radius: 50px; padding: 9px 28px;
+    font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800;
+    cursor: pointer; transition: background 0.2s, color 0.2s;
+  }
+
+  .reset-btn:hover { background: var(--accent); color: white; }
+
+  hr.divider { border: none; border-top: 2px dashed var(--border); margin: 8px 0 24px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>🔢 Математически Тест</h1>
+    <p>Дроби и десетични числа</p>
+  </header>
+
+  <div class="name-box">
+    <label>📝 Ученик:</label>
+    <input type="text" id="studentName" placeholder="Напиши твоето ime тук..." autocomplete="off">
+  </div>
+
+  <!-- SECTION 1 -->
+  <div class="section-title">
+    <div class="num-badge">1</div>
+    Пресметнете &nbsp;(10 задачи)
+  </div>
+  <hr class="divider">
+
+  <div class="problems-grid">
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">1а</span>
+        <span class="prob-expr">0,4 + <span class="frac"><span class="num">3</span><span class="den">5</span></span></span>
+      </div>
+      <div class="answer-row">
+        <span>=</span>
+        <input type="text" placeholder="Отговор..." data-answer="1">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">1б</span>
+        <span class="prob-expr"><span class="frac"><span class="num">3</span><span class="den">4</span></span> − 0,25</span>
+      </div>
+      <div class="answer-row">
+        <span>=</span>
+        <input type="text" placeholder="Отговор..." data-answer="0.5">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">1в</span>
+        <span class="prob-expr"><span class="frac"><span class="num">9</span><span class="den">20</span></span> + 0,15</span>
+      </div>
+      <div class="answer-row">
+        <span>=</span>
+        <input type="text" placeholder="Отговор..." data-answer="0.6">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">1г</span>
+        <span class="prob-expr">3<span class="frac"><span class="num">1</span><span class="den">4</span></span> − 0,5</span>
+      </div>
+      <div class="answer-row">
+        <span>=</span>
+        <input type="text" placeholder="Отговор..." data-answer="2.75">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">1д</span>
+        <span class="prob-expr"><span class="frac"><span class="num">7</span><span class="den">8</span></span> + 0,375</span>
+      </div>
+      <div class="answer-row">
+        <span>=</span>
+        <input type="text" placeholder="Отговор..." data-answer="1.25">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">1е</span>
+        <span class="prob-expr"><span class="frac"><span class="num">2</span><span class="den">5</span></span> − 0,18</span>
+      </div>
+      <div class="answer-row">
+        <span>=</span>
+        <input type="text" placeholder="Отговор..." data-answer="0.22">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">1ж</span>
+        <span class="prob-expr"><span class="frac"><span class="num">1</span><span class="den">50</span></span> + 5,5</span>
+      </div>
+      <div class="answer-row">
+        <span>=</span>
+        <input type="text" placeholder="Отговор..." data-answer="5.52">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">1з</span>
+        <span class="prob-expr">5<span class="frac"><span class="num">3</span><span class="den">4</span></span> − 1,5</span>
+      </div>
+      <div class="answer-row">
+        <span>=</span>
+        <input type="text" placeholder="Отговор..." data-answer="4.25">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">1и</span>
+        <span class="prob-expr"><span class="frac"><span class="num">3</span><span class="den">8</span></span> − 0,125</span>
+      </div>
+      <div class="answer-row">
+        <span>=</span>
+        <input type="text" placeholder="Отговор..." data-answer="0.25">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">1й</span>
+        <span class="prob-expr"><span class="frac"><span class="num">13</span><span class="den">25</span></span> + 0,08</span>
+      </div>
+      <div class="answer-row">
+        <span>=</span>
+        <input type="text" placeholder="Отговор..." data-answer="0.6">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section-title">
+    <div class="num-badge" style="background:var(--accent);">2</div>
+    Намерете неизвестното число x &nbsp;(5 задачи)
+  </div>
+  <hr class="divider">
+
+  <div class="problems-list">
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">2а</span>
+        <span class="prob-expr">x + 1<span class="frac"><span class="num">2</span><span class="den">5</span></span> = 1,5 · 3</span>
+      </div>
+      <div class="answer-row">
+        <span>x =</span>
+        <input type="text" placeholder="Отговор..." data-answer="3.1">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">2б</span>
+        <span class="prob-expr">(<span class="frac"><span class="num">3</span><span class="den">10</span></span> + 0,45) · x = 1,5</span>
+      </div>
+      <div class="answer-row">
+        <span>x =</span>
+        <input type="text" placeholder="Отговор..." data-answer="2">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">2в</span>
+        <span class="prob-expr">x − 2<span class="frac"><span class="num">1</span><span class="den">4</span></span> = 0,5 · 4</span>
+      </div>
+      <div class="answer-row">
+        <span>x =</span>
+        <input type="text" placeholder="Отговор..." data-answer="4.25">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">2г</span>
+        <span class="prob-expr">(<span class="frac"><span class="num">7</span><span class="den">10</span></span> + 0,55) : x = 2,5</span>
+      </div>
+      <div class="answer-row">
+        <span>x =</span>
+        <input type="text" placeholder="Отговор..." data-answer="0.5">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="problem-card">
+      <div class="problem-top">
+        <span class="prob-num">2д</span>
+        <span class="prob-expr">x · 1<span class="frac"><span class="num">1</span><span class="den">5</span></span> = 0,4 · 6</span>
+      </div>
+      <div class="answer-row">
+        <span>x =</span>
+        <input type="text" placeholder="Отговор..." data-answer="2">
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+  </div>
+
+  <div class="submit-area">
+    <button class="submit-btn" onclick="checkAll()">✅ Провери отговорите</button>
+
+    <div class="score-banner" id="scoreBanner">
+      <div class="score-big" id="scoreNum"></div>
+      <div class="score-label">от 15 точки</div>
+      <div class="score-msg" id="scoreMsg"></div>
+      <br>
+      <button class="reset-btn" onclick="resetAll()">🔄 Опитай отново</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function norm(v) {
+    return v.trim().replace(',', '.').replace(/\s/g, '');
+  }
+
+  function checkAll() {
+    const name = document.getElementById('studentName').value.trim();
+    if (!name) {
+      const ni = document.getElementById('studentName');
+      ni.focus();
+      ni.style.borderBottomColor = '#e74c3c';
+      setTimeout(() => ni.style.borderBottomColor = '', 2000);
+      alert('Моля, напишете вашето ame преди да предадете теста!');
+      return;
+    }
+
+    let correct = 0;
+    const inputs = document.querySelectorAll('[data-answer]');
+
+    inputs.forEach(input => {
+      const card = input.closest('.problem-card');
+      const fb = card.querySelector('.feedback');
+      const user = norm(input.value);
+      const ans = norm(input.dataset.answer);
+
+      card.classList.remove('correct', 'wrong');
+
+      if (!user) {
+        card.classList.add('wrong');
+        fb.textContent = `✗ Не е попълнено. Верен отговор: ${input.dataset.answer}`;
+      } else if (!isNaN(user) && !isNaN(ans) && Math.abs(parseFloat(user) - parseFloat(ans)) < 0.0001) {
+        card.classList.add('correct');
+        fb.textContent = '✓ Браво! Правилно!';
+        correct++;
+      } else {
+        card.classList.add('wrong');
+        fb.textContent = `✗ Грешно. Верен отговор: ${input.dataset.answer}`;
+      }
+      input.disabled = true;
+    });
+
+    const pct = correct / 15;
+    let emoji, msg;
+    if      (pct === 1)   { emoji = '🏆'; msg = 'Отличен! Перфектен резултат!'; }
+    else if (pct >= 0.8)  { emoji = '🌟'; msg = 'Много добре! Почти перфектно!'; }
+    else if (pct >= 0.6)  { emoji = '👍'; msg = 'Добра работа! Малко повече усилия!'; }
+    else if (pct >= 0.4)  { emoji = '📚'; msg = 'Добро начало! Продължавай да учиш!'; }
+    else                   { emoji = '💪'; msg = 'Не се отчайвай, опитай пак!'; }
+
+    document.getElementById('scoreNum').textContent = `${correct} / 15`;
+    document.getElementById('scoreMsg').textContent = `${name}, ${emoji} ${msg}`;
+
+    const banner = document.getElementById('scoreBanner');
+    banner.style.display = 'block';
+    banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function resetAll() {
+    document.querySelectorAll('[data-answer]').forEach(inp => {
+      inp.value = ''; inp.disabled = false;
+      const c = inp.closest('.problem-card');
+      c.classList.remove('correct', 'wrong');
+      c.querySelector('.feedback').textContent = '';
+    });
+    document.getElementById('scoreBanner').style.display = 'none';
+    document.getElementById('studentName').value = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-answer]').forEach((inp, i, arr) => {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && i < arr.length - 1) arr[i + 1].focus();
+    });
+  });
+</script>
+</body>
+</html>
